@@ -1,0 +1,31 @@
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    restart: unless-stopped
+    shm_size: "512mb"
+    networks:
+      - default
+      - frigate-net
+    volumes:
+      - /opt/frigate/config:/config
+      - /opt/frigate/media:/media/frigate
+      - /etc/localtime:/etc/localtime:ro
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"
+      - "5000:5000"
+      - "8554:8554"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+    environment:
+      FRIGATE_RTSP_PASSWORD: "labpassword"
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  frigate-net:
+    external: true
